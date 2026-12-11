@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Least privilege: an active device admin is protected from uninstallation by the system no
+    matter which policies it declares, so this app requests NO policies at all. It cannot wipe,
+    lock, or change passwords on the device.
+-->
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-policies />
+</device-admin>

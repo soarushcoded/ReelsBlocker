@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Reels Blocker</string>
+
+    <string name="accessibility_service_label">Reels Blocker</string>
+    <string name="accessibility_service_summary">Blocks YouTube Shorts and Instagram Reels while locked.</string>
+    <string name="accessibility_service_description">While Reels Blocker is LOCKED, this service detects only the YouTube Shorts player, the Instagram Reels viewer, and Shorts/Reels links in a browser address bar, and sends you back. It also stops the blocker from being switched off or uninstalled while locked. Normal YouTube videos, Instagram feed, Stories and DMs, and web page contents are never inspected or blocked. Nothing is collected or sent anywhere.</string>
+
+    <string name="device_admin_label">Reels Blocker uninstall protection</string>
+    <string name="device_admin_description">Prevents Reels Blocker from being uninstalled. It requests no device policies: it cannot lock, wipe, or change passwords. You can turn it off from the app while Unlocked.</string>
+</resources>

@@ -1,0 +1,30 @@
+package com.reelsblocker.state
+
+/** Every way a command can be refused, with a user-facing message for the UI. */
+enum class RejectReason(val userMessage: String) {
+    ALREADY_ARMED("The blocker is already armed."),
+    PERMISSIONS_MISSING("Grant all required permissions first."),
+    NO_PIN_CONFIGURED("Add a Friend PIN or pair a friend's phone first."),
+    NOT_ARMED("Finish setup before locking."),
+    ALREADY_LOCKED("Already locked."),
+    NOT_LOCKED("Already unlocked."),
+    NO_UNLOCK_METHOD("Add a Friend PIN or pair a friend's phone before locking."),
+    INVALID_DURATION("Choose a duration between 1 minute and 168 h 59 m."),
+    SLOT_MANAGEMENT_LOCKED("Must be Unlocked to manage PINs."),
+    SLOT_LIMIT_REACHED("All 5 Friend PIN slots are in use."),
+    SLOT_NOT_FOUND("That Friend PIN no longer exists."),
+    INVALID_LABEL("Enter a friend name (1–24 characters)."),
+    DUPLICATE_LABEL("A Friend PIN with that name already exists."),
+    INVALID_PIN_FORMAT("PIN must be 6–12 digits."),
+    INVALID_USER_NAME("Name must be 40 characters or fewer."),
+    SOURCE_NOT_ALLOWED("This command is not allowed from here."),
+    FRIEND_MANAGEMENT_LOCKED("Must be Unlocked to pair friends or change their settings."),
+    FRIEND_LIMIT_REACHED("You've reached the maximum number of paired friends."),
+    FRIEND_NOT_FOUND("That friend is no longer paired."),
+    INVALID_FRIEND("That pairing code is invalid."),
+    CANNOT_PAIR_WITH_SELF("You can't pair this phone with itself."),
+    FRIEND_REMOVAL_PENDING("Removal is already scheduled for this friend."),
+    LAST_UNLOCK_METHOD("This friend is your only way to unlock. Add another Friend PIN or friend first."),
+    VAULT_UNAVAILABLE("Secure storage failed its integrity check."),
+    STORAGE_FAILURE("Could not save securely. Try again."),
+}

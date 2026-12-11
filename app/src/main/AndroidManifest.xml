@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Boot re-anchoring of the monotonic timed-lock / PIN-cooldown clocks. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Android 13+ runtime notification permission (part of the onboarding checklist). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Lets the onboarding checklist open the "Allow unrestricted battery" system dialog. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Anti-tapjacking: required for Window#setHideOverlayWindows(true) in MainActivity. -->
+    <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+
+    <!-- ===== Release 2: BLE friend control (Android 12+ "Nearby devices" permissions) ===== -->
+    <!-- neverForLocation: scan results are never used to derive location. Our own beacons use a
+         custom service UUID, which neverForLocation does not filter. -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="31" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <!-- BLE sessions run in a user-started foreground service of type connectedDevice. It is
+         never started from BOOT_COMPLETED (Android 15+ restriction). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+
+    <!-- ===== Release 2: QR pairing scanner ===== -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- Optional hardware: the app still installs (PIN-only) without BLE or a camera. -->
+    <uses-feature
+        android:name="android.hardware.bluetooth_le"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.any"
+        android:required="false" />
+
+    <!-- Android 11+ package visibility: discover installed browsers (ACTION_VIEW https). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".ReelsBlockerApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:enableOnBackInvokedCallback="true"
+        android:theme="@style/Theme.ReelsBlocker"
+        tools:targetApi="36">
+
+        <!-- Ask Play Services to download the ML Kit barcode model at install time, so the QR
+             scanner works on first use without a network round-trip. -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="barcode" />
+
+        <!-- The only exported Activity: the launcher entry point. -->
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.ReelsBlocker">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Exported only to the system: BIND_ACCESSIBILITY_SERVICE is signature|privileged. -->
+        <service
+            android:name=".service.ReelsBlockerAccessibilityService"
+            android:exported="true"
+            android:label="@string/accessibility_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+        <!-- Exported only to the system: BIND_DEVICE_ADMIN is signature-level. -->
+        <receiver
+            android:name=".admin.ReelsDeviceAdminReceiver"
+            android:description="@string/device_admin_description"
+            android:exported="true"
+            android:label="@string/device_admin_label"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin_policies" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+                <action android:name="android.app.action.DEVICE_ADMIN_DISABLE_REQUESTED" />
+                <action android:name="android.app.action.DEVICE_ADMIN_DISABLED" />
+            </intent-filter>
+        </receiver>
+
+        <!--
+            BOOT_COMPLETED is a protected broadcast: only the system can send it, so exporting this
+            receiver does not let other apps trigger it. ACTION_SHUTDOWN is NOT listed here because
+            since Android 9 it is delivered only to runtime-registered receivers; the accessibility
+            service registers this same class at runtime via
+            BootLockReceiver.registerShutdownCheckpoint(). LOCKED_BOOT_COMPLETED is intentionally
+            omitted: the vault lives in credential-encrypted storage that is unreadable before the
+            first unlock, and boot-count re-anchoring makes the pre-unlock hook unnecessary.
+        -->
+        <receiver
+            android:name=".receiver.BootLockReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- ===== Release 2: BLE friend control ===== -->
+
+        <!-- Owns all BLE sessions. Not exported: only this app can start it, and only from a
+             user action in the visible app (never from BOOT_COMPLETED). -->
+        <service
+            android:name=".ble.BleSyncForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+
+        <!-- Approve / Deny buttons of the friend-request notification. Not exported: reachable
+             only through this app's explicit, immutable PendingIntents. -->
+        <receiver
+            android:name=".ble.BleApprovalReceiver"
+            android:exported="false" />
+
+    </application>
+
+</manifest>

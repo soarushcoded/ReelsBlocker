@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    flagRetrieveInteractiveWindows  -> AccessibilityService#getWindows() covers split-screen and
+                                       Samsung pop-up windows, not just the focused window.
+    flagReportViewIds               -> exposes view resource IDs (reel_recycler, clips_viewer_*...).
+    flagIncludeNotImportantViews    -> includes container views apps mark "not important".
+    No packageNames filter: the service must see YouTube, Instagram, browsers, Custom Tabs,
+    Settings and package installers (including dynamically discovered browsers).
+    typeViewClicked / typeViewScrolled (v2): detect a Reel tapped inside a DM thread and a swipe
+    to the next Reel during the single DM-shared Reel allowance.
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeWindowsChanged|typeViewSelected|typeViewFocused|typeViewTextChanged|typeViewClicked|typeViewScrolled"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagReportViewIds|flagRetrieveInteractiveWindows|flagIncludeNotImportantViews"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/accessibility_service_description"
+    android:summary="@string/accessibility_service_summary"
+    android:isAccessibilityTool="false"
+    android:notificationTimeout="150" />

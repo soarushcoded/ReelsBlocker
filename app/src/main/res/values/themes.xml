@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window-level theme only; all visible styling comes from the Compose Material 3 theme. -->
+    <style name="Theme.ReelsBlocker" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- Bar colors are handled by enableEdgeToEdge(); statusBarColor/navigationBarColor are
+             deprecated on API 35+ and intentionally not set. -->
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+</resources>
